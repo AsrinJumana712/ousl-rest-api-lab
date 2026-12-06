@@ -11,12 +11,12 @@ jobs:
 
     defaults:
       run:
-        working-directory: student_service
+        working-directory: student-service
 
     steps:
       # Step 1: Checkout source code
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
@@ -27,7 +27,7 @@ jobs:
           java-version: "17"
           distribution: "temurin"
           cache: maven
-          cache-dependency-path: student_service/pom.xml
+          cache-dependency-path: student-service/pom.xml
 
       # Step 3: SonarCloud SAST Scan
       - name: SonarCloud SAST Scan
@@ -72,11 +72,11 @@ jobs:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
         run: |
           docker tag ousl-student-api-lab:${{ github.sha }} \
-            $ECR_REGISTRY/ousl-student-api-lab:${{ github.sha }}
+            "$ECR_REGISTRY/ousl-student-api-lab:${{ github.sha }}"
 
       # Step 9: Push Container Image to Amazon ECR
       - name: Push Container Image to Amazon ECR
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
         run: |
-          docker push $ECR_REGISTRY/ousl-student-api-lab:${{ github.sha }}  
+          docker push "$ECR_REGISTRY/ousl-student-api-lab:${{ github.sha }}"
