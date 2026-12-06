@@ -27,6 +27,7 @@ jobs:
           java-version: "17"
           distribution: "temurin"
           cache: maven
+          cache-dependency-path: student_service/pom.xml
 
       # Step 3: SonarCloud SAST Scan
       - name: SonarCloud SAST Scan
