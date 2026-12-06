@@ -1,0 +1,70 @@
+package com.ousl.student_service.controller;
+
+import com.ousl.student_service.entity.Student;
+import com.ousl.student_service.repository.StudentRepository;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/students")
+public class StudentController {
+
+    private final StudentRepository repository;
+
+    public StudentController(StudentRepository repository) {
+        this.repository = repository;
+    }
+
+    // Get all students
+    @GetMapping
+    public List<Student> getAllStudents() {
+        return repository.findAll();
+    }
+
+    // Add a new student
+    @PostMapping
+    public Student addStudent(@RequestBody Student student) {
+        return repository.save(student);
+    }
+
+    // Get student by ID
+    @GetMapping("/{id}")
+    public ResponseEntity<Student> getStudentById(@PathVariable Long id) {
+        return repository.findById(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    // Update student
+    @PutMapping("/{id}")
+    public ResponseEntity<Student> updateStudent(
+            @PathVariable Long id,
+            @RequestBody Student studentDetails) {
+
+        return repository.findById(id)
+                .map(student -> {
+                    student.setName(studentDetails.getName());
+                    student.setEmail(studentDetails.getEmail());
+                    student.setCourse(studentDetails.getCourse());
+
+                    Student updatedStudent = repository.save(student);
+                    return ResponseEntity.ok(updatedStudent);
+                })
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    // Delete student
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteStudent(@PathVariable Long id) {
+
+        if (!repository.existsById(id)) {
+            return ResponseEntity.notFound().build();
+        }
+
+        repository.deleteById(id);
+        return ResponseEntity.noContent().build();
+    }
+}
