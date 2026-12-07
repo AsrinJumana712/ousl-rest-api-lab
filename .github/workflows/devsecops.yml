@@ -40,6 +40,8 @@ jobs:
           ./mvnw -B clean verify sonar:sonar \
             -Dsonar.projectKey=AsrinJumana712_ousl-rest-api-lab \
             -Dsonar.organization=asrinjumana712
+            -Dsonar.host.url=https://sonarcloud.io \
+            -Dsonar.qualitygate.wait=true
 
       - name: Build Docker Container
         run: |
