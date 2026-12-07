@@ -27,6 +27,11 @@ jobs:
           cache: maven
           cache-dependency-path: student-service/pom.xml
 
+      - name: Set Maven Wrapper Permission
+        run: |
+          chmod +x ./mvnw
+          ls -l ./mvnw
+
       - name: SonarCloud SAST Scan
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
