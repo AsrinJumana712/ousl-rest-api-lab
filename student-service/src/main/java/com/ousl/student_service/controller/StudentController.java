@@ -1,3 +1,4 @@
+
 package com.ousl.student_service.controller;
 
 import com.ousl.student_service.entity.Student;
@@ -18,40 +19,101 @@ public class StudentController {
         this.repository = repository;
     }
 
-    // Get all students
-    @GetMapping
-    public List<Student> getAllStudents() {
-        return repository.findAll();
+    // DTO class (kept inside the controller)
+    public static class StudentDTO {
+
+        private String name;
+        private String email;
+        private String course;
+
+        public StudentDTO() {
+        }
+
+        public StudentDTO(String name, String email, String course) {
+            this.name = name;
+            this.email = email;
+            this.course = course;
+        }
+
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        public String getEmail() {
+            return email;
+        }
+
+        public void setEmail(String email) {
+            this.email = email;
+        }
+
+        public String getCourse() {
+            return course;
+        }
+
+        public void setCourse(String course) {
+            this.course = course;
+        }
     }
 
-    // Add a new student
+    // Convert entity to DTO
+    private StudentDTO convertToDTO(Student student) {
+        return new StudentDTO(
+                student.getName(),
+                student.getEmail(),
+                student.getCourse()
+        );
+    }
+
+    // Get all students
+    @GetMapping
+    public List<StudentDTO> getAllStudents() {
+        return repository.findAll()
+                .stream()
+                .map(this::convertToDTO)
+                .toList();
+    }
+
+    // Add student
     @PostMapping
-    public Student addStudent(@RequestBody Student student) {
-        return repository.save(student);
+    public StudentDTO addStudent(@RequestBody StudentDTO dto) {
+        Student student = new Student();
+        student.setName(dto.getName());
+        student.setEmail(dto.getEmail());
+        student.setCourse(dto.getCourse());
+
+        return convertToDTO(repository.save(student));
     }
 
     // Get student by ID
     @GetMapping("/{id}")
-    public ResponseEntity<Student> getStudentById(@PathVariable Long id) {
+    public ResponseEntity<StudentDTO> getStudentById(
+            @PathVariable Long id) {
+
         return repository.findById(id)
-                .map(ResponseEntity::ok)
+                .map(student -> ResponseEntity.ok(convertToDTO(student)))
                 .orElse(ResponseEntity.notFound().build());
     }
 
     // Update student
     @PutMapping("/{id}")
-    public ResponseEntity<Student> updateStudent(
+    public ResponseEntity<StudentDTO> updateStudent(
             @PathVariable Long id,
-            @RequestBody Student studentDetails) {
+            @RequestBody StudentDTO dto) {
 
         return repository.findById(id)
                 .map(student -> {
-                    student.setName(studentDetails.getName());
-                    student.setEmail(studentDetails.getEmail());
-                    student.setCourse(studentDetails.getCourse());
+                    student.setName(dto.getName());
+                    student.setEmail(dto.getEmail());
+                    student.setCourse(dto.getCourse());
 
-                    Student updatedStudent = repository.save(student);
-                    return ResponseEntity.ok(updatedStudent);
+                    Student updated = repository.save(student);
+
+                    return ResponseEntity.ok(convertToDTO(updated));
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
