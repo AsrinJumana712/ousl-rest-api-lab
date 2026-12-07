@@ -8,7 +8,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.0.10</version>
+        <version>3.4.1</version>
         <relativePath/>
     </parent>
 
@@ -76,8 +76,7 @@
                 <artifactId>sonar-maven-plugin</artifactId>
                 <version>5.5.0.6356</version>
             </plugin>
-
         </plugins>
     </build>
-
+         
 </project>
