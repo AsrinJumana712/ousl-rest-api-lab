@@ -1,3 +1,4 @@
+
 package com.ousl.student_service.entity;
 
 import jakarta.persistence.Entity;
@@ -15,11 +16,10 @@ public class Student {
     private Long id;
 
     private String name;
-
     private String email;
-
     private String course;
 
+    // Required by JPA
     public Student() {
     }
 
