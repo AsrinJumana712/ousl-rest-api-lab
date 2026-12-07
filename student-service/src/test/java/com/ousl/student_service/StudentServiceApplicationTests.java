@@ -1,108 +1,183 @@
-package com.ousl.student_service.controller;
+package com.ousl.student_service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ousl.student_service.entity.Student;
 import com.ousl.student_service.repository.StudentRepository;
 
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
 
-@RestController
-@RequestMapping("/api/students")
-public class StudentController {
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-    private final StudentRepository repository;
+import static org.junit.jupiter.api.Assertions.*;
 
-    public StudentController(StudentRepository repository) {
-        this.repository = repository;
+@SpringBootTest
+@AutoConfigureMockMvc
+class StudentServiceApplicationTests {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private StudentRepository repository;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @BeforeEach
+    void setUp() {
+        repository.deleteAll();
     }
 
-    // DTO using Java Record
-    public record StudentDTO(
-            String name,
-            String email,
-            String course
-    ) {}
-
-    // Convert entity to DTO
-    private StudentDTO convertToDTO(Student student) {
-        return new StudentDTO(
-                student.getName(),
-                student.getEmail(),
-                student.getCourse()
-        );
+    // Test application context
+    @Test
+    void contextLoads() {
+        assertNotNull(repository);
     }
 
-    // Update entity fields using DTO
-    private void updateStudentFromDTO(Student student, StudentDTO dto) {
-        student.setName(dto.name());
-        student.setEmail(dto.email());
-        student.setCourse(dto.course());
+    // Test GET all students
+    @Test
+    void getAllStudents() throws Exception {
+
+        repository.save(new Student(
+                "Jumana",
+                "jumana@example.com",
+                "Software Engineering"
+        ));
+
+        mockMvc.perform(get("/api/students"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].name").value("Jumana"))
+                .andExpect(jsonPath("$[0].email")
+                        .value("jumana@example.com"));
     }
 
-    // Get all students
-    @GetMapping
-    public List<StudentDTO> getAllStudents() {
-        return repository.findAll()
-                .stream()
-                .map(this::convertToDTO)
-                .toList();
+    // Test POST - Add student
+    @Test
+    void addStudent() throws Exception {
+
+        String studentJson = """
+                {
+                    "name": "Jumana",
+                    "email": "jumana@example.com",
+                    "course": "Software Engineering"
+                }
+                """;
+
+        mockMvc.perform(post("/api/students")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(studentJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Jumana"))
+                .andExpect(jsonPath("$.email")
+                        .value("jumana@example.com"));
+
+        assertEquals(1, repository.count());
     }
 
-    // Add a new student
-    @PostMapping
-    public StudentDTO addStudent(@RequestBody StudentDTO dto) {
-        Student student = new Student();
+    // Test GET student by ID
+    @Test
+    void getStudentById() throws Exception {
 
-        updateStudentFromDTO(student, dto);
+        Student student = repository.save(new Student(
+                "Jumana",
+                "jumana@example.com",
+                "Software Engineering"
+        ));
 
-        Student savedStudent = repository.save(student);
-
-        return convertToDTO(savedStudent);
+        mockMvc.perform(get("/api/students/" + student.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Jumana"));
     }
 
-    // Get student by ID
-    @GetMapping("/{id}")
-    public ResponseEntity<StudentDTO> getStudentById(
-            @PathVariable Long id) {
+    // Test GET student when ID does not exist
+    @Test
+    void getStudentByIdNotFound() throws Exception {
 
-        return repository.findById(id)
-                .map(student ->
-                        ResponseEntity.ok(convertToDTO(student)))
-                .orElse(ResponseEntity.notFound().build());
+        mockMvc.perform(get("/api/students/999"))
+                .andExpect(status().isNotFound());
     }
 
-    // Update student
-    @PutMapping("/{id}")
-    public ResponseEntity<StudentDTO> updateStudent(
-            @PathVariable Long id,
-            @RequestBody StudentDTO dto) {
+    // Test PUT - Update student
+    @Test
+    void updateStudent() throws Exception {
 
-        return repository.findById(id)
-                .map(student -> {
-                    updateStudentFromDTO(student, dto);
+        Student student = repository.save(new Student(
+                "Jumana",
+                "jumana@example.com",
+                "Software Engineering"
+        ));
 
-                    Student updatedStudent = repository.save(student);
+        String updatedJson = """
+                {
+                    "name": "Jumana Updated",
+                    "email": "updated@example.com",
+                    "course": "Computer Science"
+                }
+                """;
 
-                    return ResponseEntity.ok(
-                            convertToDTO(updatedStudent)
-                    );
-                })
-                .orElse(ResponseEntity.notFound().build());
+        mockMvc.perform(put("/api/students/" + student.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(updatedJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Jumana Updated"))
+                .andExpect(jsonPath("$.email")
+                        .value("updated@example.com"));
+
+        Student updatedStudent = repository.findById(student.getId())
+                .orElseThrow();
+
+        assertEquals("Computer Science", updatedStudent.getCourse());
     }
 
-    // Delete student
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteStudent(
-            @PathVariable Long id) {
+    // Test PUT when student does not exist
+    @Test
+    void updateStudentNotFound() throws Exception {
 
-        if (!repository.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
+        String updatedJson = """
+                {
+                    "name": "Jumana",
+                    "email": "jumana@example.com",
+                    "course": "Software Engineering"
+                }
+                """;
 
-        repository.deleteById(id);
+        mockMvc.perform(put("/api/students/999")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(updatedJson))
+                .andExpect(status().isNotFound());
+    }
 
-        return ResponseEntity.noContent().build();
+    // Test DELETE student
+    @Test
+    void deleteStudent() throws Exception {
+
+        Student student = repository.save(new Student(
+                "Jumana",
+                "jumana@example.com",
+                "Software Engineering"
+        ));
+
+        mockMvc.perform(delete("/api/students/" + student.getId()))
+                .andExpect(status().isNoContent());
+
+        assertFalse(repository.existsById(student.getId()));
+    }
+
+    // Test DELETE when student does not exist
+    @Test
+    void deleteStudentNotFound() throws Exception {
+
+        mockMvc.perform(delete("/api/students/999"))
+                .andExpect(status().isNotFound());
     }
 }
