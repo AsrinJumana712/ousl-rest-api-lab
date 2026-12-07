@@ -19,46 +19,12 @@ public class StudentController {
         this.repository = repository;
     }
 
-    // DTO class
-    public static class StudentDTO {
-
-        private String name;
-        private String email;
-        private String course;
-
-        public StudentDTO() {
-        }
-
-        public StudentDTO(String name, String email, String course) {
-            this.name = name;
-            this.email = email;
-            this.course = course;
-        }
-
-        public String getName() {
-            return name;
-        }
-
-        public void setName(String name) {
-            this.name = name;
-        }
-
-        public String getEmail() {
-            return email;
-        }
-
-        public void setEmail(String email) {
-            this.email = email;
-        }
-
-        public String getCourse() {
-            return course;
-        }
-
-        public void setCourse(String course) {
-            this.course = course;
-        }
-    }
+    // DTO using Java Record
+    public record StudentDTO(
+            String name,
+            String email,
+            String course
+    ) {}
 
     // Convert entity to DTO
     private StudentDTO convertToDTO(Student student) {
@@ -71,9 +37,9 @@ public class StudentController {
 
     // Update entity fields using DTO
     private void updateStudentFromDTO(Student student, StudentDTO dto) {
-        student.setName(dto.getName());
-        student.setEmail(dto.getEmail());
-        student.setCourse(dto.getCourse());
+        student.setName(dto.name());
+        student.setEmail(dto.email());
+        student.setCourse(dto.course());
     }
 
     // Get all students
@@ -88,7 +54,6 @@ public class StudentController {
     // Add a new student
     @PostMapping
     public StudentDTO addStudent(@RequestBody StudentDTO dto) {
-
         Student student = new Student();
 
         updateStudentFromDTO(student, dto);
@@ -104,7 +69,8 @@ public class StudentController {
             @PathVariable Long id) {
 
         return repository.findById(id)
-                .map(student -> ResponseEntity.ok(convertToDTO(student)))
+                .map(student ->
+                        ResponseEntity.ok(convertToDTO(student)))
                 .orElse(ResponseEntity.notFound().build());
     }
 
@@ -116,7 +82,6 @@ public class StudentController {
 
         return repository.findById(id)
                 .map(student -> {
-
                     updateStudentFromDTO(student, dto);
 
                     Student updatedStudent = repository.save(student);
@@ -130,7 +95,8 @@ public class StudentController {
 
     // Delete student
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteStudent(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteStudent(
+            @PathVariable Long id) {
 
         if (!repository.existsById(id)) {
             return ResponseEntity.notFound().build();
