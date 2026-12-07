@@ -19,7 +19,7 @@ public class StudentController {
         this.repository = repository;
     }
 
-    // DTO class (kept inside the controller)
+    // DTO class
     public static class StudentDTO {
 
         private String name;
@@ -69,6 +69,13 @@ public class StudentController {
         );
     }
 
+    // Update entity fields using DTO
+    private void updateStudentFromDTO(Student student, StudentDTO dto) {
+        student.setName(dto.getName());
+        student.setEmail(dto.getEmail());
+        student.setCourse(dto.getCourse());
+    }
+
     // Get all students
     @GetMapping
     public List<StudentDTO> getAllStudents() {
@@ -78,15 +85,17 @@ public class StudentController {
                 .toList();
     }
 
-    // Add student
+    // Add a new student
     @PostMapping
     public StudentDTO addStudent(@RequestBody StudentDTO dto) {
-        Student student = new Student();
-        student.setName(dto.getName());
-        student.setEmail(dto.getEmail());
-        student.setCourse(dto.getCourse());
 
-        return convertToDTO(repository.save(student));
+        Student student = new Student();
+
+        updateStudentFromDTO(student, dto);
+
+        Student savedStudent = repository.save(student);
+
+        return convertToDTO(savedStudent);
     }
 
     // Get student by ID
@@ -107,13 +116,14 @@ public class StudentController {
 
         return repository.findById(id)
                 .map(student -> {
-                    student.setName(dto.getName());
-                    student.setEmail(dto.getEmail());
-                    student.setCourse(dto.getCourse());
 
-                    Student updated = repository.save(student);
+                    updateStudentFromDTO(student, dto);
 
-                    return ResponseEntity.ok(convertToDTO(updated));
+                    Student updatedStudent = repository.save(student);
+
+                    return ResponseEntity.ok(
+                            convertToDTO(updatedStudent)
+                    );
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
@@ -127,6 +137,7 @@ public class StudentController {
         }
 
         repository.deleteById(id);
+
         return ResponseEntity.noContent().build();
     }
 }
