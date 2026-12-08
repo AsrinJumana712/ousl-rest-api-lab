@@ -19,76 +19,43 @@ public class StudentController {
         this.repository = repository;
     }
 
-    // DTO using Java Record
-    public record StudentDTO(
-            String name,
-            String email,
-            String course
-    ) {}
-
-    // Convert entity to DTO
-    private StudentDTO convertToDTO(Student student) {
-        return new StudentDTO(
-                student.getName(),
-                student.getEmail(),
-                student.getCourse()
-        );
-    }
-
-    // Update entity fields using DTO
-    private void updateStudentFromDTO(Student student, StudentDTO dto) {
-        student.setName(dto.name());
-        student.setEmail(dto.email());
-        student.setCourse(dto.course());
-    }
-
     // Get all students
     @GetMapping
-    public List<StudentDTO> getAllStudents() {
-        return repository.findAll()
-                .stream()
-                .map(this::convertToDTO)
-                .toList();
+    public List<Student> getAllStudents() {
+        return repository.findAll();
     }
 
     // Add a new student
     @PostMapping
-    public StudentDTO addStudent(@RequestBody StudentDTO dto) {
-        Student student = new Student();
-
-        updateStudentFromDTO(student, dto);
-
-        Student savedStudent = repository.save(student);
-
-        return convertToDTO(savedStudent);
+    public Student addStudent(@RequestBody Student student) {
+        return repository.save(student);
     }
 
     // Get student by ID
     @GetMapping("/{id}")
-    public ResponseEntity<StudentDTO> getStudentById(
+    public ResponseEntity<Student> getStudentById(
             @PathVariable Long id) {
 
         return repository.findById(id)
-                .map(student ->
-                        ResponseEntity.ok(convertToDTO(student)))
+                .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
     // Update student
     @PutMapping("/{id}")
-    public ResponseEntity<StudentDTO> updateStudent(
+    public ResponseEntity<Student> updateStudent(
             @PathVariable Long id,
-            @RequestBody StudentDTO dto) {
+            @RequestBody Student updatedStudent) {
 
         return repository.findById(id)
                 .map(student -> {
-                    updateStudentFromDTO(student, dto);
+                    student.setName(updatedStudent.getName());
+                    student.setEmail(updatedStudent.getEmail());
+                    student.setCourse(updatedStudent.getCourse());
 
-                    Student updatedStudent = repository.save(student);
+                    Student savedStudent = repository.save(student);
 
-                    return ResponseEntity.ok(
-                            convertToDTO(updatedStudent)
-                    );
+                    return ResponseEntity.ok(savedStudent);
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
