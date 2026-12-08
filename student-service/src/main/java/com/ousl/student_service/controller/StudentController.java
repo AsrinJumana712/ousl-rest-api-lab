@@ -22,43 +22,16 @@ public class StudentController {
     // Simple inner class for receiving student details
     public static class StudentRequest {
 
-        private String name;
-        private String email;
-        private String course;
-
-        public StudentRequest() {
-        }
-
-        public String getName() {
-            return name;
-        }
-
-        public void setName(String name) {
-            this.name = name;
-        }
-
-        public String getEmail() {
-            return email;
-        }
-
-        public void setEmail(String email) {
-            this.email = email;
-        }
-
-        public String getCourse() {
-            return course;
-        }
-
-        public void setCourse(String course) {
-            this.course = course;
-        }
+        public String name;
+        public String email;
+        public String course;
     }
 
     // Set student details
     private void setStudentDetails(Student student, StudentRequest request) {
-        student.setName(request.getName());
-        student.setEmail(request.getEmail());
-        student.setCourse(request.getCourse());
+        student.setName(request.name);
+        student.setEmail(request.email);
+        student.setCourse(request.course);
     }
 
     // Get all students
