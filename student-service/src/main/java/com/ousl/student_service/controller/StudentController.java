@@ -19,6 +19,41 @@ public class StudentController {
         this.repository = repository;
     }
 
+    // Simple inner class for receiving student details
+    public static class StudentRequest {
+
+        private String name;
+        private String email;
+        private String course;
+
+        public StudentRequest() {
+        }
+
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        public String getEmail() {
+            return email;
+        }
+
+        public void setEmail(String email) {
+            this.email = email;
+        }
+
+        public String getCourse() {
+            return course;
+        }
+
+        public void setCourse(String course) {
+            this.course = course;
+        }
+    }
+
     // Get all students
     @GetMapping
     public List<Student> getAllStudents() {
@@ -27,7 +62,14 @@ public class StudentController {
 
     // Add a new student
     @PostMapping
-    public Student addStudent(@RequestBody Student student) {
+    public Student addStudent(@RequestBody StudentRequest request) {
+
+        Student student = new Student();
+
+        student.setName(request.getName());
+        student.setEmail(request.getEmail());
+        student.setCourse(request.getCourse());
+
         return repository.save(student);
     }
 
@@ -45,13 +87,14 @@ public class StudentController {
     @PutMapping("/{id}")
     public ResponseEntity<Student> updateStudent(
             @PathVariable Long id,
-            @RequestBody Student updatedStudent) {
+            @RequestBody StudentRequest request) {
 
         return repository.findById(id)
                 .map(student -> {
-                    student.setName(updatedStudent.getName());
-                    student.setEmail(updatedStudent.getEmail());
-                    student.setCourse(updatedStudent.getCourse());
+
+                    student.setName(request.getName());
+                    student.setEmail(request.getEmail());
+                    student.setCourse(request.getCourse());
 
                     Student savedStudent = repository.save(student);
 
