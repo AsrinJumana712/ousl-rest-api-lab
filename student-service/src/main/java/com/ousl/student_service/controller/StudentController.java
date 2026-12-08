@@ -54,6 +54,13 @@ public class StudentController {
         }
     }
 
+    // Set student details
+    private void setStudentDetails(Student student, StudentRequest request) {
+        student.setName(request.getName());
+        student.setEmail(request.getEmail());
+        student.setCourse(request.getCourse());
+    }
+
     // Get all students
     @GetMapping
     public List<Student> getAllStudents() {
@@ -66,9 +73,7 @@ public class StudentController {
 
         Student student = new Student();
 
-        student.setName(request.getName());
-        student.setEmail(request.getEmail());
-        student.setCourse(request.getCourse());
+        setStudentDetails(student, request);
 
         return repository.save(student);
     }
@@ -92,9 +97,7 @@ public class StudentController {
         return repository.findById(id)
                 .map(student -> {
 
-                    student.setName(request.getName());
-                    student.setEmail(request.getEmail());
-                    student.setCourse(request.getCourse());
+                    setStudentDetails(student, request);
 
                     Student savedStudent = repository.save(student);
 
