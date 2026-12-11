@@ -1,4 +1,3 @@
-
 package com.ousl.student_service.controller;
 
 import com.ousl.student_service.entity.Student;

@@ -1,4 +1,3 @@
-
 package com.ousl.student_service.entity;
 
 import jakarta.persistence.Entity;
